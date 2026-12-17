@@ -1,0 +1,10 @@
+{
+  "name": "ecommerce-platform",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "dev:api": "pnpm --filter @ecommerce/api dev",
+    "test": "pnpm --filter @ecommerce/api test"
+  }
+}
