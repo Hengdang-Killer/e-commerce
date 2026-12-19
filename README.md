@@ -19,3 +19,8 @@
 
 ## ER Diagram :-
 ![](docu-images/er-diagram.png)
+
+# Authentication and Authorization :-
+![](docu-images/authn-authz%20model.png)
+
+![Flow Diagram](docu-images/authN-authZ-flow.png)
