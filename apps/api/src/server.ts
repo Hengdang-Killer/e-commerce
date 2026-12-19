@@ -1,6 +1,7 @@
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
+import { redis } from "./config/redis.js";
 
 const server = app.listen(env.PORT, () => {
     console.log(
@@ -33,7 +34,10 @@ async function shutdown(signal: string): Promise<void> {
         }
 
         try {
-            await prisma.$disconnect();
+            await Promise.all([
+                prisma.$disconnect(),
+                redis.quit(),
+            ]);
         } catch (disconnectError) {
             console.error("Database disconnection failed:", disconnectError);
             process.exitCode = 1;
@@ -42,7 +46,7 @@ async function shutdown(signal: string): Promise<void> {
         clearTimeout(forceExit);
         process.exit();
     });
-}
+};
 
 process.on("SIGTERM", () => {
     void shutdown("SIGTERM");

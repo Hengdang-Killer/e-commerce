@@ -1,10 +1,13 @@
-import express, { type Express, type ErrorRequestHandler } from "express";
+import express, { Request, Response, NextFunction, type Express, type ErrorRequestHandler } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
-
+import { ZodError } from "zod";
+import { AppError } from "./utils/app-error.js";
 import { prisma } from "./config/prisma.js";
 import { env } from "./config/env.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import { rateLimit } from "./middleware/rate-limit.js";
 
 const app: Express = express();
 
@@ -53,12 +56,61 @@ app.get("/ready", async (_req, res) => {
     }
 });
 
+// Global API rate limit
+app.use(
+    "/api",
+    rateLimit({
+        limit: 100,
+        windowSeconds: 60*80,
+        keyPrefix: "rate-limit:api",
+    }),
+);
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
 app.use((_req, res) => {
     return res.status(404).json({
         success: false,
         message: "Route not found"
     });
 });
+
+app.use(
+    (
+        error: unknown,
+        _req: Request,
+        res: Response,
+        _next: NextFunction,
+    ) => {
+        if (error instanceof AppError) {
+            res.status(error.statusCode).json({
+                success: false,
+                message: error.message,
+            });
+            return;
+        }
+
+        if (error instanceof ZodError) {
+            res.status(400).json({
+                success: false,
+                message: "Validation failed",
+                errors: error.issues.map((issue) => ({
+                    field: issue.path.join("."),
+                    message: issue.message,
+                })),
+            });
+            return;
+        }
+
+        console.error("Unhandled application error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
+    },
+);
 
 const errorHandler: ErrorRequestHandler = (
     error,
