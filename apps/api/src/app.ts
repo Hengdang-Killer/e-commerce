@@ -8,6 +8,7 @@ import { prisma } from "./config/prisma.js";
 import { env } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { rateLimit } from "./middleware/rate-limit.js";
+import productRoutes from "./modules/products/product.routes.js";
 
 const app: Express = express();
 
@@ -68,6 +69,8 @@ app.use(
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
 
 app.use((_req, res) => {
     return res.status(404).json({

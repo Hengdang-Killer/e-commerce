@@ -1,4 +1,15 @@
 pnpm --filter @ecommerce/api build
 
 --$ curl -X POST http://localhost:4000/api/auth/register -H "Content-Type: application/json" -d '{"email":"buyer@example.com","password":"StrongPass123!"}'
-{"success":true,"message":"Account created successfully","data":{"user":{"id":"89b7d6b3-dc29-4193-8ea2-cf8baab5d151","email":"buyer@example.com","role":"BUYER","createdAt":"2026-12-19T05:45:34.193Z"},"accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQlVZRVIiLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5NzY1OTEzNCwiZXhwIjoxNzk3NjYwMDM0fQ.FCUddMJy_RYROXOL3aDWhqIgE6GU2nR4cVNmmz_IlZA"}}
+{"success":true,"message":"Account created successfully","data":{"user":{"id":"89b7d6b3-dc29-4193-8ea2-cf8baab5d151","email":"buyer@example.com","role":"ADMIN","createdAt":"2026-12-19T05:45:34.193Z"},"accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQlVZRVIiLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5NzY1OTEzNCwiZXhwIjoxNzk3NjYwMDM0fQ.FCUddMJy_RYROXOL3aDWhqIgE6GU2nR4cVNmmz_IlZA"}}
+
+--$ curl -X POST http://localhost:4000/api/auth/login  -H "Content-Type: application/j
+son" -d '{"email":"buyer@example.com","pas
+sword":"StrongPass123!"}'
+{"success":true,"message":"Login successful","data":{"user":{"id":"89b7d6b3-dc29-4193-8ea2-cf8baab5d151","email":"buyer@example.com","role":"ADMIN","createdAt":"2026-12-19T05:45:34.193Z"},"accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5NzY3ODUyNSwiZXhwIjoxNzk3Njc5NDI1fQ.TCQifhDMbcNGiMk2WLR32OLsikC1WzuK8Xn8x9s7I24"}}
+
+--$ curl "http://localhost:4000/api/products?minPrice=500&maxPrice=3000"
+{"success":true,"data":{"products":[{"id":"15508d22-a4da-4d45-98da-1e8fdac1b7a7","name":"Mechanical Keyboard","description":"RGB mechanical keyboard","price":"2499.99","stock":50,"isActive":true,"createdAt":"2026-12-19T11:09:53.855Z","updatedAt":"2026-12-19T11:09:53.855Z"}],"pagination":{"page":1,"limit":10,"total":1,"totalPages":1,"hasNextPage":false,"hasPreviousPage":false}}}
+
+
+curl -X PATCH http://localhost:4000/api/products/15508d22-a4da-4d45-98da-1e8fdac1b7a7/stock -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5NzY3ODUyNSwiZXhwIjoxNzk3Njc5NDI1fQ.TCQifhDMbcNGiMk2WLR32OLsikC1WzuK8Xn8x9s7I24" -d '{"stock": 100}'

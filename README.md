@@ -21,6 +21,17 @@
 ![](docu-images/er-diagram.png)
 
 # Authentication and Authorization :-
+
+## Architecture
 ![](docu-images/authn-authz%20model.png)
 
-![Flow Diagram](docu-images/authN-authZ-flow.png)
+## Flow Diagram
+![](docu-images/authN-authZ-flow.png)
+
+# Product Management :-
+
+## Architecture :-
+![](docu-images/product-arch.png)
+
+## Product APIs :-
+![](docu-images/product-api.png)
