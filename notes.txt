@@ -1,0 +1,4 @@
+pnpm --filter @ecommerce/api build
+
+--$ curl -X POST http://localhost:4000/api/auth/register -H "Content-Type: application/json" -d '{"email":"buyer@example.com","password":"StrongPass123!"}'
+{"success":true,"message":"Account created successfully","data":{"user":{"id":"89b7d6b3-dc29-4193-8ea2-cf8baab5d151","email":"buyer@example.com","role":"BUYER","createdAt":"2026-12-19T05:45:34.193Z"},"accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQlVZRVIiLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5NzY1OTEzNCwiZXhwIjoxNzk3NjYwMDM0fQ.FCUddMJy_RYROXOL3aDWhqIgE6GU2nR4cVNmmz_IlZA"}}
