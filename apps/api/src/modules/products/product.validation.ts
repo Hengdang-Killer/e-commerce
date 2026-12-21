@@ -19,8 +19,16 @@ export const updateProductSchema = z.object({
 );
 
 export const updateStockSchema = z.object({
-    stock: z.coerce.number().int().min(0).max(1_000_000),
-});
+    stock: z.number()
+        .int()
+        .min(0)
+        .max(1000000),
+
+    expectedStock: z.number()
+        .int()
+        .min(0)
+        .max(2147483647)
+}).strict();
 
 export const productIdSchema = z.object({
     id: z.string().uuid(),

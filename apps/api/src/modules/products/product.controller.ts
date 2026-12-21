@@ -73,18 +73,28 @@ export class ProductController {
     async updateStock(
         req: Request,
         res: Response,
-        next: NextFunction,
+        next: NextFunction
     ) {
         try {
-            const { id } = productIdSchema.parse(req.params);
-            const { stock } = updateStockSchema.parse(req.body);
+            const { id } =
+                productIdSchema.parse(req.params);
 
-            const product = await productService.updateStock(id, stock);
+            const {
+                stock,
+                expectedStock
+            } = updateStockSchema.parse(req.body);
+
+            const product =
+                await productService.updateStock(
+                    id,
+                    stock,
+                    expectedStock
+                );
 
             res.status(200).json({
                 success: true,
                 message: "Stock updated successfully",
-                data: product,
+                data: product
             });
         } catch (error) {
             next(error);

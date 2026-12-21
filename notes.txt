@@ -8,8 +8,16 @@ son" -d '{"email":"buyer@example.com","pas
 sword":"StrongPass123!"}'
 {"success":true,"message":"Login successful","data":{"user":{"id":"89b7d6b3-dc29-4193-8ea2-cf8baab5d151","email":"buyer@example.com","role":"ADMIN","createdAt":"2026-12-19T05:45:34.193Z"},"accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5NzY3ODUyNSwiZXhwIjoxNzk3Njc5NDI1fQ.TCQifhDMbcNGiMk2WLR32OLsikC1WzuK8Xn8x9s7I24"}}
 
+curl -X POST http://localhost:4000/api/auth/register -H "Content-Type: application/json" -d '{"email":"customer@example.com","password":"StrongPass456!"}'
+{"success":true,"message":"Account created successfully","data":{"user":{"id":"158d625b-894c-4ce7-945b-a998b8fa4fb2","email":"customer@example.com","role":"BUYER","createdAt":"2026-12-21T13:45:26.096Z"},"accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQlVZRVIiLCJzdWIiOiIxNThkNjI1Yi04OTRjLTRjZTctOTQ1Yi1hOTk4YjhmYTRmYjIiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5Nzg2MDcyNiwiZXhwIjoxNzk3ODYxNjI2fQ.J3FvqGdPXt57-FZxdjmmKlTCijIvZb76a9lsBvs0FM4"}}
+
 --$ curl "http://localhost:4000/api/products?minPrice=500&maxPrice=3000"
 {"success":true,"data":{"products":[{"id":"15508d22-a4da-4d45-98da-1e8fdac1b7a7","name":"Mechanical Keyboard","description":"RGB mechanical keyboard","price":"2499.99","stock":50,"isActive":true,"createdAt":"2026-12-19T11:09:53.855Z","updatedAt":"2026-12-19T11:09:53.855Z"}],"pagination":{"page":1,"limit":10,"total":1,"totalPages":1,"hasNextPage":false,"hasPreviousPage":false}}}
 
 
 curl -X PATCH http://localhost:4000/api/products/15508d22-a4da-4d45-98da-1e8fdac1b7a7/stock -H "Content-Type: application/json" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5NzY3ODUyNSwiZXhwIjoxNzk3Njc5NDI1fQ.TCQifhDMbcNGiMk2WLR32OLsikC1WzuK8Xn8x9s7I24" -d '{"stock": 100}'
+
+
+eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5Nzg2MDQ0NCwiZXhwIjoxNzk3ODYxMzQ0fQ.o0pdBwpYN_qhjTKINTQZs0cYjFjpq_DE0OxPo1BXbFQ
+
+{"success":true,"message":"Order placed successfully","data":{"id":"d72e3a0f-eb1e-4e2a-8e58-30f5249a1e02","status":"PENDING","totalAmount":"4999.98","currency":"INR","createdAt":"2026-12-21T13:48:46.379Z","updatedAt":"2026-12-21T13:48:46.379Z","confirmedAt":null,"cancelledAt":null,"items":[{"id":"6fab89bb-613b-49ca-96e8-0f24189d170a","productId":"9b524c4f-6ce4-4cc7-a2bf-9259a5320c6a","quantity":2,"unitPrice":"2499.99","subtotal":"4999.98"}],"reservations":[{"productId":"9b524c4f-6ce4-4cc7-a2bf-9259a5320c6a","quantity":2,"status":"ACTIVE","expiresAt":"2026-12-21T14:03:46.376Z"}]}}

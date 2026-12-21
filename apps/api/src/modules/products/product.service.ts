@@ -5,6 +5,9 @@ import {
     type ProductFilters,
 } from "./product.repository.js";
 import { AppError } from "../../utils/app-error.js";
+import { distributedLockService } from "../../services/distributed-lock.service.js";
+import { inventoryService } from "../../services/inventory.service.js";
+import { prisma } from "../../config/prisma.js";
 
 export class ProductService {
     async createProduct(input: {
@@ -73,21 +76,55 @@ export class ProductService {
         });
     }
 
-    async updateStock(id: string, stock: number) {
-        const existing = await productRepository.findAdminById(id);
+    async updateStock(
+        id: string,
+        stock: number,
+        expectedStock: number
+    ) {
+        return distributedLockService.withLocks(
+            inventoryService.getLockResources([id]),
 
-        if (!existing) {
-            throw new AppError("Product not found", 404);
-        }
+            async lease => {
+                const product =
+                    await prisma.product.findUnique({
+                        where: {
+                            id
+                        }
+                    });
 
-        if (!existing.isActive) {
-            throw new AppError(
-                "Cannot update stock of an inactive product",
-                400,
-            );
-        }
+                if (!product) {
+                    throw new AppError(
+                        "Product not found",
+                        404
+                    );
+                }
 
-        return productRepository.updateStock(id, stock);
+                if (!product.isActive) {
+                    throw new AppError(
+                        "Cannot update inactive product",
+                        409
+                    );
+                }
+
+                lease.assertValid();
+
+                const updated =
+                    await productRepository.updateStock(
+                        id,
+                        stock,
+                        expectedStock
+                    );
+
+                if (!updated) {
+                    throw new AppError(
+                        "Inventory has changed. Refresh and retry",
+                        409
+                    );
+                }
+
+                return updated;
+            }
+        );
     }
 
     async deactivateProduct(id: string) {

@@ -1,52 +1,94 @@
+
 import app from "./app.js";
+
 import { env } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
 import { redis } from "./config/redis.js";
 
+import {
+    lockRedis
+} from "./services/distributed-lock.service.js";
+
 const server = app.listen(env.PORT, () => {
     console.log(
-        `E-commerce API running at http://localhost:${env.PORT}`
+        `E-commerce API running on port ${env.PORT}`
     );
 });
 
 let shuttingDown = false;
 
-async function shutdown(signal: string): Promise<void> {
+async function shutdown(
+    signal: string
+): Promise<void> {
     if (shuttingDown) {
         return;
     }
 
     shuttingDown = true;
 
-    console.log(`${signal} received. Starting graceful shutdown.`);
+    console.log(
+        `${signal} received. Shutting down gracefully`
+    );
 
-    const forceExit = setTimeout(() => {
-        console.error("Graceful shutdown timed out.");
+    const forceShutdown = setTimeout(() => {
+        console.error("Graceful shutdown timed out");
+
+        server.closeAllConnections();
+
+        redis.disconnect();
+        lockRedis.disconnect();
+
         process.exit(1);
-    }, 10000);
+    }, 15000);
 
-    forceExit.unref();
+    forceShutdown.unref();
 
-    server.close(async (error) => {
-        if (error) {
-            console.error("HTTP server shutdown failed:", error);
-            process.exitCode = 1;
-        }
+    try {
+        await new Promise<void>((resolve, reject) => {
+            server.close(error => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
 
-        try {
-            await Promise.all([
-                prisma.$disconnect(),
-                redis.quit(),
-            ]);
-        } catch (disconnectError) {
-            console.error("Database disconnection failed:", disconnectError);
-            process.exitCode = 1;
-        }
+                resolve();
+            });
 
-        clearTimeout(forceExit);
-        process.exit();
-    });
-};
+            server.closeIdleConnections();
+        });
+
+        const results = await Promise.allSettled([
+            prisma.$disconnect(),
+            redis.quit(),
+            lockRedis.quit()
+        ]);
+
+        const failed = results.some(
+            result => result.status === "rejected"
+        );
+
+        redis.disconnect();
+        lockRedis.disconnect();
+
+        clearTimeout(forceShutdown);
+
+        console.log("Application shutdown completed");
+
+        process.exit(failed ? 1 : 0);
+    } catch (error) {
+        console.error(
+            "Graceful shutdown failed:",
+            error
+        );
+
+        redis.disconnect();
+        lockRedis.disconnect();
+
+        clearTimeout(forceShutdown);
+
+        process.exit(1);
+    }
+}
 
 process.on("SIGTERM", () => {
     void shutdown("SIGTERM");
