@@ -102,10 +102,34 @@ export class ProductRepository {
         });
     }
 
-    async updateStock(id: string, stock: number): Promise<Product> {
-        return prisma.product.update({
-            where: { id },
-            data: { stock },
+    async updateStock(
+        id: string,
+        stock: number,
+        expectedStock: number
+    ) {
+        return prisma.$transaction(async tx => {
+            const updated =
+                await tx.product.updateMany({
+                    where: {
+                        id,
+                        isActive: true,
+                        stock: expectedStock
+                    },
+
+                    data: {
+                        stock
+                    }
+                });
+
+            if (updated.count !== 1) {
+                return null;
+            }
+
+            return tx.product.findUniqueOrThrow({
+                where: {
+                    id
+                }
+            });
         });
     }
 }

@@ -1,14 +1,29 @@
-import express, { Request, Response, NextFunction, type Express, type ErrorRequestHandler } from "express";
+
+import express, {
+    type Express,
+    type ErrorRequestHandler
+} from "express";
+
 import cors from "cors";
 import helmet from "helmet";
-import { pinoHttp } from "pino-http";
+import pinoHttp from "pino-http";
 import { ZodError } from "zod";
-import { AppError } from "./utils/app-error.js";
+
 import { prisma } from "./config/prisma.js";
+import { redis } from "./config/redis.js";
 import { env } from "./config/env.js";
+
+import { AppError } from "./utils/app-error.js";
+
 import authRoutes from "./modules/auth/auth.routes.js";
-import { rateLimit } from "./middleware/rate-limit.js";
 import productRoutes from "./modules/products/product.routes.js";
+import orderRoutes from "./modules/orders/order.routes.js";
+
+import { rateLimit } from "./middleware/rate-limit.js";
+
+import {
+    lockRedis
+} from "./services/distributed-lock.service.js";
 
 const app: Express = express();
 
@@ -19,13 +34,33 @@ app.use(helmet());
 app.use(
     cors({
         origin: env.CORS_ORIGIN,
-        credentials: true
+        credentials: true,
+
+        exposedHeaders: [
+            "Idempotency-Replayed",
+            "Location",
+            "Retry-After",
+            "RateLimit-Limit",
+            "RateLimit-Remaining"
+        ]
     })
 );
 
-app.use(express.json({ limit: "1mb" }));
+app.use(
+    pinoHttp.default({
+        redact: [
+            "req.headers.authorization",
+            "req.headers.cookie",
+            "res.headers.set-cookie"
+        ]
+    })
+);
 
-app.use(pinoHttp());
+app.use(
+    express.json({
+        limit: "1mb"
+    })
+);
 
 app.get("/health", (_req, res) => {
     return res.status(200).json({
@@ -36,41 +71,65 @@ app.get("/health", (_req, res) => {
 });
 
 app.get("/ready", async (_req, res) => {
-    try {
-        await prisma.$queryRaw`SELECT 1`;
+    const [databaseResult, redisResult, lockResult] =
+        await Promise.allSettled([
+            prisma.$queryRaw`SELECT 1`,
+            redis.ping(),
+            lockRedis.ping()
+        ]);
 
-        return res.status(200).json({
-            success: true,
-            message: "Application is ready",
-            dependencies: {
-                database: "connected"
-            }
-        });
-    } catch {
-        return res.status(503).json({
-            success: false,
-            message: "Application is not ready",
-            dependencies: {
-                database: "unavailable"
-            }
-        });
-    }
+    const databaseReady =
+        databaseResult.status === "fulfilled";
+
+    const redisReady =
+        redisResult.status === "fulfilled" &&
+        redisResult.value === "PONG";
+
+    const lockRedisReady =
+        lockResult.status === "fulfilled" &&
+        lockResult.value === "PONG";
+
+    const ready =
+        databaseReady &&
+        redisReady &&
+        lockRedisReady;
+
+    return res.status(ready ? 200 : 503).json({
+        success: ready,
+
+        message: ready
+            ? "Application is ready"
+            : "Application is not ready",
+
+        dependencies: {
+            database: databaseReady
+                ? "connected"
+                : "unavailable",
+
+            redis: redisReady
+                ? "connected"
+                : "unavailable",
+
+            lockRedis: lockRedisReady
+                ? "connected"
+                : "unavailable"
+        }
+    });
 });
 
-// Global API rate limit
 app.use(
     "/api",
+
     rateLimit({
         limit: 100,
-        windowSeconds: 60*80,
-        keyPrefix: "rate-limit:api",
-    }),
+        windowSeconds: 60,
+        keyPrefix: "rate-limit:api"
+    })
 );
 
-// Authentication routes
-app.use("/api/auth", authRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.use((_req, res) => {
     return res.status(404).json({
@@ -79,55 +138,77 @@ app.use((_req, res) => {
     });
 });
 
-app.use(
-    (
-        error: unknown,
-        _req: Request,
-        res: Response,
-        _next: NextFunction,
-    ) => {
-        if (error instanceof AppError) {
-            res.status(error.statusCode).json({
-                success: false,
-                message: error.message,
-            });
-            return;
-        }
-
-        if (error instanceof ZodError) {
-            res.status(400).json({
-                success: false,
-                message: "Validation failed",
-                errors: error.issues.map((issue) => ({
-                    field: issue.path.join("."),
-                    message: issue.message,
-                })),
-            });
-            return;
-        }
-
-        console.error("Unhandled application error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Internal server error",
-        });
-    },
-);
-
 const errorHandler: ErrorRequestHandler = (
     error,
-    _req,
+    req,
     res,
-    _next
+    next
 ) => {
-    console.error("Unhandled application error:", error);
-
     if (res.headersSent) {
+        next(error);
         return;
     }
 
-    return res.status(500).json({
+    if (error instanceof AppError) {
+        if (error.statusCode === 503) {
+            res.setHeader("Retry-After", "1");
+        }
+
+        res.status(error.statusCode).json({
+            success: false,
+            message: error.message
+        });
+
+        return;
+    }
+
+    if (error instanceof ZodError) {
+        res.status(400).json({
+            success: false,
+            message: "Validation failed",
+
+            errors: error.issues.map(issue => ({
+                field: issue.path.join("."),
+                message: issue.message
+            }))
+        });
+
+        return;
+    }
+
+    if (
+        error instanceof SyntaxError &&
+        "status" in error &&
+        error.status === 400
+    ) {
+        res.status(400).json({
+            success: false,
+            message: "Invalid JSON request body"
+        });
+
+        return;
+    }
+
+    if (
+        typeof error === "object" &&
+        error !== null &&
+        "status" in error &&
+        error.status === 413
+    ) {
+        res.status(413).json({
+            success: false,
+            message: "Request body too large"
+        });
+
+        return;
+    }
+
+    req.log?.error(
+        { err: error },
+        "Unhandled application error"
+    );
+
+    res.status(500).json({
         success: false,
         message: "Internal server error"
     });

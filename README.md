@@ -35,3 +35,17 @@
 
 ## Product APIs :-
 ![](docu-images/product-api.png)
+
+# Order Management :-
+
+## Flow Diagram :-
+![](docu-images/order-sequence.png)
+
+## Order State Transitions :-
+![](docu-images/order-state-transitions.png)
+
+## Inventory Reservation Lifecycle :-
+![](docu-images/order-inventory-lifecycle.png)
+
+## API Endpoints :-
+![](docu-images/product-api.png)
