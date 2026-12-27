@@ -25,6 +25,8 @@ import {
     lockRedis
 } from "./services/distributed-lock.service.js";
 
+import notificationRoutes from "./modules/notifications/notification.routes.js";
+
 const app: Express = express();
 
 app.disable("x-powered-by");
@@ -130,6 +132,7 @@ app.use(
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.use((_req, res) => {
     return res.status(404).json({

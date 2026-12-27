@@ -49,3 +49,43 @@
 
 ## API Endpoints :-
 ![](docu-images/product-api.png)
+
+# Event-Driven Integration :-
+
+## Event Processing Sequence :-
+![](docu-images/event-sequence.png)
+
+## Kafka Topics :-
+|------------------------------|------------|
+|  Topic	                   |  Partitions|
+|ecommerce.order-events.v1	   |      3     |
+|ecommerce.order-events.dlq.v1 |	  1	    |
+|------------------------------|------------|
+
+## Consumer Failure Handling :-
+![](docu-images/kafka-failure-handling.png)
+
+## Socket.IO Architecture :-
+![](docu-images/websocket-infrastructure.png)
+
+## Worker Shutdown Sequence :-
+![](docu-images/worker-shutdown-sequence.png)
+
+## Failed BullMQ job retry script :-
+Failed jobs should remain inspectable. I am not silently deleting a failed business operation.
+
+Creating a controlled operator script that retries failed jobs in small batches in <mark>apps/api/src/scripts/retry-failed-jobs.ts</mark>
+
+### Inspect failed notification jobs :-
+```pnpm --filter @ecommerce/api jobs:retry notifications```
+
+#### Retry after resolving the root cause :-
+```pnpm --filter @ecommerce/api jobs:retry notifications --confirm```
+
+### Inspect failed expiration jobs :-
+```pnpm --filter @ecommerce/api jobs:retry reservation-expiry```
+
+### Retry :-
+```pnpm --filter @ecommerce/api jobs:retry reservation-expiry --confirm```
+
+The script processes a maximum of 100 failed jobs per execution to avoid flooding Redis and the workers during recovery.
