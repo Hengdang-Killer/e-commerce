@@ -38,6 +38,7 @@ model User {
 
   orders                Order[]
   inventoryReservations InventoryReservation[]
+  notifications         Notification[]
 }
 
 model Product {
@@ -70,10 +71,11 @@ model Order {
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
-  user         User                   @relation(fields: [userId], references: [id])
-  items        OrderItem[]
-  reservations InventoryReservation[]
-  events       OrderEvent[]
+  user          User                   @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  reservations  InventoryReservation[]
+  events        OrderEvent[]
+  notifications Notification[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -116,16 +118,46 @@ model InventoryReservation {
 }
 
 model OrderEvent {
-  id          String    @id @default(uuid()) @db.Uuid
-  orderId     String    @db.Uuid
-  eventType   String
-  payload     Json
-  createdAt   DateTime  @default(now())
-  publishedAt DateTime?
-  attempts    Int       @default(0)
+  id        String   @id @default(uuid()) @db.Uuid
+  orderId   String   @db.Uuid
+  eventType String
+  payload   Json
+  createdAt DateTime @default(now())
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  publishedAt   DateTime?
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+
+  claimToken   String?   @db.Uuid
+  claimedUntil DateTime?
+
+  lastError String?
+
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  notification Notification?
 
   @@index([orderId, createdAt])
-  @@index([publishedAt, createdAt])
+  @@index([publishedAt, nextAttemptAt, claimedUntil])
+}
+
+model Notification {
+  id      String @id @default(uuid()) @db.Uuid
+  eventId String @unique @db.Uuid
+  userId  String @db.Uuid
+  orderId String @db.Uuid
+
+  type    String
+  title   String
+  message String
+
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user  User       @relation(fields: [userId], references: [id])
+  order Order      @relation(fields: [orderId], references: [id])
+  event OrderEvent @relation(fields: [eventId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([orderId])
 }

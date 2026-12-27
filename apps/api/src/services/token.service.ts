@@ -13,11 +13,12 @@ const tokenPayloadSchema = z.object({
 export type AuthenticatedUser = {
     id: string;
     role: "BUYER" | "ADMIN";
+    expiresAt: number;
 };
 
 export class TokenService {
     async generateAccessToken(
-        user: AuthenticatedUser,
+        user: Pick<AuthenticatedUser, "id" | "role">
     ): Promise<string> {
         return new SignJWT({ role: user.role })
             .setProtectedHeader({ alg: "HS256" })
@@ -42,9 +43,14 @@ export class TokenService {
             throw new Error("Invalid token payload");
         }
 
+        if(typeof payload.exp !== "number") {
+            throw new Error("Access token expiration is missing");
+        }
+
         return {
             id: parsed.data.sub,
             role: parsed.data.role,
+            expiresAt: payload.exp*1000
         };
     }
 }

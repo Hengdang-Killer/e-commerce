@@ -5,13 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts | pino-pretty",
+    "dev:worker": "tsx watch src/worker.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
+    "start:worker": "node dist/worker.js",
     "test": "vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "test:integration": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run tests/orders.integration.test.ts"
+    "test:integration": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run tests/orders.integration.test.ts",
+    "kafka:init": "tsx src/scripts/kafka-init.ts",
+    "test:events": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run tests/events.integration.test.ts tests/websocket.integration.test.ts",
+    "jobs:retry": "tsx src/scripts/retry-failed-jobs.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
@@ -20,6 +25,7 @@
     "@types/supertest": "^7.2.1",
     "pino-pretty": "^13.2.0",
     "prisma": "^6.19.3",
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
@@ -27,15 +33,20 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "@socket.io/redis-emitter": "^5.1.0",
     "bcryptjs": "^3.0.3",
+    "bullmq": "^5.81.6",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
-    "ioredis": "^6.2.0",
+    "ioredis": "5.11.1",
     "jose": "^6.3.1",
+    "kafkajs": "2.2.4",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   }
 }
