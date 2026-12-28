@@ -124,3 +124,14 @@ All endpoints require an authenticated BUYER.
 Since in this project backend supports idempotent order creation the frontend must not generate a new idempotency key on every retry.
 ![](docu-images/checkout-idempotency-lifecycle.png)
 
+# Deployment :-
+
+## Architecture :-
+![](docu-images/deployment-architecture.png)
+
+## Request Flow :-
+![](docu-images/deployment-request-flow.png)
+
+## Container Startup Flow :-
+![](docu-images/container-startup.png)
+
