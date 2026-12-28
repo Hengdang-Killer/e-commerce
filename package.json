@@ -4,8 +4,12 @@
   "private": true,
   "packageManager": "pnpm@12.14.0",
   "scripts": {
-    "dev:api": "pnpm --filter @ecommerce/api dev",
     "test": "pnpm --filter @ecommerce/api test",
-    "dev:worker": "pnpm --filter @ecommerce/api dev:worker"
+    "dev:api": "pnpm --filter @ecommerce/api dev",
+    "dev:worker": "pnpm --filter @ecommerce/api dev:worker",
+    "dev:web": "pnpm --filter @ecommerce/web dev",
+    "build:api": "pnpm --filter @ecommerce/api build",
+    "build:web": "pnpm --filter @ecommerce/web build",
+    "build": "pnpm -r --if-present build"
   }
 }
