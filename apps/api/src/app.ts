@@ -27,6 +27,10 @@ import {
 
 import notificationRoutes from "./modules/notifications/notification.routes.js";
 
+import cartRoutes from "./modules/cart/cart.routes.js";
+
+import adminProductRoutes from "./modules/products/admin-product.routes.js";
+
 const app: Express = express();
 
 app.disable("x-powered-by");
@@ -131,8 +135,10 @@ app.use(
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/admin/products", adminProductRoutes);
 
 app.use((_req, res) => {
     return res.status(404).json({

@@ -16,7 +16,8 @@
     "test:integration": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run tests/orders.integration.test.ts",
     "kafka:init": "tsx src/scripts/kafka-init.ts",
     "test:events": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run tests/events.integration.test.ts tests/websocket.integration.test.ts",
-    "jobs:retry": "tsx src/scripts/retry-failed-jobs.ts"
+    "jobs:retry": "tsx src/scripts/retry-failed-jobs.ts",
+    "test:cart": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs run tests/cart.integration.test.ts"  
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

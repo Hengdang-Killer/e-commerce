@@ -89,3 +89,38 @@ Creating a controlled operator script that retries failed jobs in small batches 
 ```pnpm --filter @ecommerce/api jobs:retry reservation-expiry --confirm```
 
 The script processes a maximum of 100 failed jobs per execution to avoid flooding Redis and the workers during recovery.
+
+# Frontend Architecture :-
+
+## Cart Architecture :-
+Unlike orders, shopping carts contain temporary, frequently modified information. Redis is appropriate for this workload because it provides low-latency reads, writes and expiration.
+![](docu-images/cart-architecture.png)
+
+## Redis Data Structure :-
+I am using one Redis hash per buyer.
+I am using one Redis hash per buyer.
+
+| Property                     | Value                              |
+| ---------------------------- | ---------------------------------- |
+| Redis key                    | `cart:v1:<userId>`                 |
+| Data structure               | Hash                               |
+| Hash field                   | Product UUID                       |
+| Hash value                   | Quantity                           |
+| TTL                          | 30 days from last modification     |
+| Maximum distinct products    | 20                                 |
+| Maximum quantity per product | 100                                |
+
+## Cart API Contract :-
+All endpoints require an authenticated BUYER.
+| Method | Endpoint                     | Responsibility           |
+| ------ | ---------------------------- | -----------------------  |
+| GET    | `/api/cart`                  | Retrieve cart            |
+| POST   | `/api/cart/items`            | Add or increment product |
+| PATCH  | `/api/cart/items/:productId` | Set quantity             |
+| DELETE | `/api/cart/items/:productId` | Remove product           |
+| DELETE | `/api/cart`                  | Clear cart               | 
+
+## Checkout Idempotency Lifecycle :-
+Since in this project backend supports idempotent order creation the frontend must not generate a new idempotency key on every retry.
+![](docu-images/checkout-idempotency-lifecycle.png)
+

@@ -21,3 +21,6 @@ curl -X PATCH http://localhost:4000/api/products/15508d22-a4da-4d45-98da-1e8fdac
 eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiQURNSU4iLCJzdWIiOiI4OWI3ZDZiMy1kYzI5LTQxOTMtOGVhMi1jZjhiYWFiNWQxNTEiLCJpc3MiOiJlY29tbWVyY2UtYXBpIiwiYXVkIjoiZWNvbW1lcmNlLWNsaWVudCIsImlhdCI6MTc5Nzg2MDQ0NCwiZXhwIjoxNzk3ODYxMzQ0fQ.o0pdBwpYN_qhjTKINTQZs0cYjFjpq_DE0OxPo1BXbFQ
 
 {"success":true,"message":"Order placed successfully","data":{"id":"d72e3a0f-eb1e-4e2a-8e58-30f5249a1e02","status":"PENDING","totalAmount":"4999.98","currency":"INR","createdAt":"2026-12-21T13:48:46.379Z","updatedAt":"2026-12-21T13:48:46.379Z","confirmedAt":null,"cancelledAt":null,"items":[{"id":"6fab89bb-613b-49ca-96e8-0f24189d170a","productId":"9b524c4f-6ce4-4cc7-a2bf-9259a5320c6a","quantity":2,"unitPrice":"2499.99","subtotal":"4999.98"}],"reservations":[{"productId":"9b524c4f-6ce4-4cc7-a2bf-9259a5320c6a","quantity":2,"status":"ACTIVE","expiresAt":"2026-12-21T14:03:46.376Z"}]}}
+
+customer2@example
+PassStrong123
